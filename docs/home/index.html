@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fadi Elchamaa — Painter, Beirut</title><meta name="description" content="Official website of Lebanese painter Fadi Elchamaa, based in Beirut."><link rel="stylesheet" href="/assets/site.css?v=20261020-1"><style>.home-line{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700;font-size:36px;letter-spacing:-.045em;line-height:1.04}@media(max-width:760px){.home-line{font-size:28px}}</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@700&amp;family=Lora:wght@700&amp;family=Montserrat:wght@700&amp;family=Oswald:wght@700&amp;family=Playfair+Display:wght@700&amp;family=Raleway:wght@700&amp;family=Roboto:wght@700&amp;family=Roboto+Slab:wght@700&amp;family=Source+Serif+4:wght@700&amp;family=Space+Grotesk:wght@700&amp;text=Fadi%20Elchamaa&amp;display=swap"><style>
 .home-line{position:relative;min-width:0}
 .home-line canvas{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left center;pointer-events:none;transform-origin:left center}
-.home-line.morph-ready{color:transparent;white-space:nowrap}
+.home-line .wordmark-text{display:inline-block;transform-origin:left center;animation:wordmark-breathe 12s ease-in-out infinite}.home-line.morph-ready .wordmark-text{opacity:0}.home-line.morph-ready{white-space:nowrap}
 .home-line.morph-ready canvas{display:block;animation:wordmark-breathe 12s ease-in-out infinite}
-@keyframes wordmark-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
-@media(prefers-reduced-motion:reduce){.home-line.morph-ready{color:var(--ink)}.home-line.morph-ready canvas{display:none;animation:none}}
-</style></head><body><header class="header"><div class="identity"><a href="/" aria-label="Fadi Elchamaa home"><img src="https://felchamaa.com/wp-content/uploads/cropped-elchamaa-logo-114x38.png" alt="Fadi Elchamaa Arabic logo"></a></div><nav class="nav" aria-label="Primary navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a></nav><button class="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button></header><nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a><a class="secondary" href="/publications/">Publications</a></nav><main class="home" id="main"><figure class="home-art"><a href="/paintings/"><img src="/assets/home-presence-of-light.jpg" alt="Painting by Fadi Elchamaa"></a></figure><p class="home-line">Fadi Elchamaa<canvas aria-hidden="true"></canvas></p></main><footer class="site-footer"><span>© 2026 Fadi Elchamaa · Beirut</span></footer><script src="/assets/site.js?v=20261019-2"></script><script>
+@keyframes wordmark-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.055)}}
+@media(prefers-reduced-motion:reduce){.home-line .wordmark-text{opacity:1;animation:none}.home-line.morph-ready canvas{display:none;animation:none}}
+</style></head><body><header class="header"><div class="identity"><a href="/" aria-label="Fadi Elchamaa home"><img src="https://felchamaa.com/wp-content/uploads/cropped-elchamaa-logo-114x38.png" alt="Fadi Elchamaa Arabic logo"></a></div><nav class="nav" aria-label="Primary navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a></nav><button class="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button></header><nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a><a class="secondary" href="/publications/">Publications</a></nav><main class="home" id="main"><figure class="home-art"><a href="/paintings/"><img src="/assets/home-presence-of-light.jpg" alt="Painting by Fadi Elchamaa"></a></figure><p class="home-line"><span class="wordmark-text">Fadi Elchamaa</span><canvas aria-hidden="true"></canvas></p></main><footer class="site-footer"><span>© 2026 Fadi Elchamaa · Beirut</span></footer><script src="/assets/site.js?v=20261019-2"></script><script>
 (function(){
   "use strict";
   const host=document.querySelector(".home-line"), canvas=host&&host.querySelector("canvas");
@@ -16,7 +16,7 @@
   const tile=document.createElement("canvas"); tile.width=TW;tile.height=H;
   const tctx=tile.getContext("2d",{willReadFrequently:true}), ctx=canvas.getContext("2d");
   if(!tctx||!ctx)return;
-  const spec=f=>'700 '+size+'px "'+f+'"';
+  const fallback=["Arial,sans-serif","Verdana,sans-serif","Trebuchet MS,sans-serif","Impact,sans-serif","Helvetica,sans-serif","Georgia,serif","Palatino Linotype,serif","Times New Roman,serif","Baskerville,serif","Courier New,monospace"]; const spec=(f,i=fonts.indexOf(f))=>'700 '+size+'px "'+f+'",'+(fallback[i]||"sans-serif");
   const diagonal=Math.SQRT2;
   function distance(mask,target){
     const d=new Float32Array(N);
@@ -102,15 +102,19 @@
     }
     if(loading)return;
     loading=true;
-    Promise.all(fonts.map(f=>document.fonts.load(spec(f),name))).then(loaded=>{
-      if(loaded.some(set=>!set.length))throw new Error("Wordmark fonts unavailable");
+    function prepare(){
       faces=fonts.map(face);
       W=Math.ceil(Math.max(...faces.map(f=>f.reduce((sum,g)=>sum+g.advance+spacing,14))));
       canvas.width=W;canvas.height=H;image=ctx.createImageData(W,H);
       draw(faces[0],faces[1],0);resume();
+    }
+    try{prepare();}catch(error){faces=null;host.classList.remove("morph-ready");}
+    Promise.all(fonts.map(f=>Promise.resolve().then(()=>document.fonts.load(spec(f),name)).catch(()=>[]))).then(()=>{
+      if(motion.matches)return;
+      stop();prepare();
     }).catch(()=>{faces=null;host.classList.remove("morph-ready");}).finally(()=>{loading=false;});
   }
-  motion.addEventListener("change",resume);
+  if(motion.addEventListener)motion.addEventListener("change",resume);else if(motion.addListener)motion.addListener(resume);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else resume();});
   resume();
 })();
