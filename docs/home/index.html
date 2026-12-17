@@ -5,6 +5,33 @@
 .sculpture-caption cite{display:block;color:var(--ink);font-style:normal}
 @media(min-width:761px){.sculpture-caption,.site-footer{padding-inline:max(24px,calc((100% - 900px)/2))}}
 .home-quote{position:absolute;top:22.7%;left:61.4%;display:flex;flex-direction:column;gap:.42em;width:max-content;margin:0;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400;font-size:min(60px,3.0556vw);font-size:min(60px,3.0556cqw);line-height:1.15;text-align:left;pointer-events:none;white-space:nowrap}
-@media(max-width:760px){.home-quote{left:62.36%;gap:.23em;font-size:calc(3.4722vw - 1.25px);font-size:3.4722cqw}}
+@media(max-width:760px){.home-quote{left:62.36%;right:1.5%;width:auto;overflow:hidden;gap:.23em;font-size:calc(3.4722vw - 1.25px);font-size:3.4722cqw;-webkit-text-size-adjust:100%;text-size-adjust:100%}}
 @media(min-width:761px){main.home{width:100%;margin-inline:0;padding-inline:0}.home .home-art{grid-column:1/-1;width:100%;max-width:none;justify-self:stretch}}
-</style></head><body><header class="header"><div class="identity"><a href="/home/" aria-label="Fadi Elchamaa home"><img src="/assets/arabic-logo-transparent.svg" alt="Fadi Elchamaa Arabic logo"></a></div><nav class="nav" aria-label="Primary navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a></nav><button class="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button></header><nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a><a class="secondary" href="/publications/">Publications</a></nav><main class="home" id="main"><figure class="home-art"><div class="home-image"><a href="/paintings/"><img src="https://felchamaa.com/wp-content/uploads/1fd60527-4983-4d8b-a333-235d2b3dd5361.png" alt="Mother, a seated woman in transparent paper by Fadi Elchamaa, Lynn Modallal Gallery, Beirut, 2023" width="2048" height="1029" style="height:auto" decoding="async"></a><p class="home-quote"><span>Everything is portrait.</span> <span>Everyone is landscape.</span></p></div><figcaption class="sculpture-caption"><cite>Mother</cite>Transparent paper · 8 × 8 × 4 m<br>Sculpture, <em>The Disappearing Act</em>, Lynn Modallal Gallery, Beirut, 2023</figcaption></figure></main><footer class="site-footer"><span>© 2026 Fadi Elchamaa · Beirut</span></footer><script src="/assets/site.js?v=20261019-2"></script></body></html>
+</style></head><body><header class="header"><div class="identity"><a href="/home/" aria-label="Fadi Elchamaa home"><img src="/assets/arabic-logo-transparent.svg" alt="Fadi Elchamaa Arabic logo"></a></div><nav class="nav" aria-label="Primary navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a></nav><button class="menu-button" aria-expanded="false" aria-controls="mobile-menu">Menu</button></header><nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation"><a href="/paintings/">Paintings</a><a href="/about/">About</a><a href="/exhibitions/">Exhibitions</a><a href="/contact/">Contact</a><a class="secondary" href="/publications/">Publications</a></nav><main class="home" id="main"><figure class="home-art"><div class="home-image"><a href="/paintings/"><img src="https://felchamaa.com/wp-content/uploads/1fd60527-4983-4d8b-a333-235d2b3dd5361.png" alt="Mother, a seated woman in transparent paper by Fadi Elchamaa, Lynn Modallal Gallery, Beirut, 2023" width="2048" height="1029" style="height:auto" decoding="async"></a><p class="home-quote"><span>Everything is portrait.</span> <span>Everyone is landscape.</span></p></div><figcaption class="sculpture-caption"><cite>Mother</cite>Transparent paper · 8 × 8 × 4 m<br>Sculpture, <em>The Disappearing Act</em>, Lynn Modallal Gallery, Beirut, 2023</figcaption></figure></main><footer class="site-footer"><span>© 2026 Fadi Elchamaa · Beirut</span></footer><script src="/assets/site.js?v=20261019-2"></script><script>(function () {
+  var quote = document.querySelector('.home-quote');
+  var photo = document.querySelector('.home-image');
+  var mobile = window.matchMedia('(max-width:760px)');
+  var lines = quote.querySelectorAll('span');
+  function fitHomeQuote() {
+    quote.style.fontSize = '';
+    if (!mobile.matches || !quote.clientWidth) return;
+    var available = quote.clientWidth - 1;
+    for (var pass = 0; pass < 3; pass++) {
+      var widest = 0;
+      for (var i = 0; i < lines.length; i++) {
+        var range = document.createRange();
+        range.selectNodeContents(lines[i]);
+        widest = Math.max(widest, range.getBoundingClientRect().width);
+      }
+      if (widest <= available || !widest) return;
+      var current = parseFloat(window.getComputedStyle(quote).fontSize);
+      if (!current || available <= 0) return;
+      quote.style.fontSize = (current * available / widest * 0.99) + 'px';
+    }
+  }
+  fitHomeQuote();
+  window.addEventListener('resize', fitHomeQuote);
+  window.addEventListener('pageshow', fitHomeQuote);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHomeQuote);
+  if (window.ResizeObserver) new ResizeObserver(fitHomeQuote).observe(photo);
+})();</script></body></html>
